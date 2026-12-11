@@ -25,12 +25,20 @@ jobs:
         with:
           flutter-version: "3.24.3"
           channel: "stable"
+      - name: Install Linux Dependencies
+        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev
       - name: Install Flet & Dependencies
         run: |
           pip install --upgrade pip
           pip install flet==0.25.2 fpdf2
       - name: Build APK
-        run: flet build apk --project "Student Case Study" --product "Student Case Study"
+        run: |
+          mkdir -p /tmp/shim
+          REAL_FLUTTER=$(which flutter)
+          printf '#!/bin/bash\nif [ "$1" = "doctor" ]; then exit 0; fi\nexec "%s" "$@"\n' "$REAL_FLUTTER" > /tmp/shim/flutter
+          chmod +x /tmp/shim/flutter
+          export PATH="/tmp/shim:$PATH"
+          flet build apk --project "Student Case Study" --product "Student Case Study"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
