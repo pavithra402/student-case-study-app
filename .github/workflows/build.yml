@@ -25,12 +25,10 @@ jobs:
         with:
           flutter-version: "3.24.3"
           channel: "stable"
-      - name: Configure Flutter & Linux Dependencies
+      - name: Install Flet & Dependencies
         run: |
-          flutter config --android-studio-dir=/usr/local/lib/android/sdk
-          sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev libstdc++-12-dev
-      - name: Install Flet
-        run: pip install flet==0.24.1 fpdf2
+          pip install --upgrade pip
+          pip install flet==0.25.2 fpdf2
       - name: Build APK
         run: flet build apk --project "Student Case Study" --product "Student Case Study"
       - name: Upload APK
